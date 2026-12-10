@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lista de compras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f8fc;--card:#fff;--ink:#1b2340;--mute:#6b7390;--blue:#1f4fd8;--hi:#ffe27a;--line:#e3e7f1;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11152a;--card:#1a2038;--ink:#eef1fb;--mute:#9aa3c2;--blue:#7da2ff;--hi:#6b5a12;--line:#2a3256;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#11152a;--card:#1a2038;--ink:#eef1fb;--mute:#9aa3c2;--blue:#7da2ff;--hi:#6b5a12;--line:#2a3256;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Nunito,system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px 14px 130px}
+h1{font:700 2rem/1.1 Kalam,cursive;margin:8px 0 2px;color:var(--blue)}
+p.sub{margin:0 0 14px;color:var(--mute)}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.row.on{border-color:var(--blue);box-shadow:inset 4px 0 0 var(--blue)}
+.nm{flex:1;min-width:0}
+.nm b{display:block;font-weight:700}
+.nm small{color:var(--mute)}
+.tag{font-size:.75rem;background:var(--hi);color:var(--ink);border-radius:6px;padding:1px 6px;margin-left:4px;font-weight:700}
+.opt{display:flex;gap:4px;margin-top:4px}
+.opt button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:2px 8px;font:inherit;font-size:.85rem}
+.opt button.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+.st{display:flex;align-items:center;gap:6px}
+.st button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:1.2rem;line-height:1}
+.st button:disabled{opacity:.35}
+.st span{min-width:22px;text-align:center;font-weight:800}
+.add{display:flex;gap:6px;margin-top:14px}
+.add input{flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+.add input.p{flex:0 0 90px}
+.btn{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;background:var(--blue);color:#fff}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+.bar div{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.tot{flex:1}.tot small{color:var(--mute);display:block}.tot strong{font-size:1.5rem}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 14px 20px;z-index:20}
+#ov.show{display:flex}
+.tk{background:#fff;color:#1b2340;width:100%;max-width:380px;border-radius:14px;padding:20px}
+.tk h2{font:700 1.6rem Kalam,cursive;margin:0;color:#1f4fd8}
+.tk .d{color:#6b7390;font-size:.85rem;margin-bottom:10px}
+.tk table{width:100%;border-collapse:collapse;font-size:.95rem}
+.tk td{padding:5px 0;border-bottom:1px dashed #d5daea;vertical-align:top}
+.tk td:last-child{text-align:right;white-space:nowrap}
+.tk .t{display:flex;justify-content:space-between;font-weight:800;font-size:1.3rem;margin-top:10px;background:#ffe27a;padding:6px 10px;border-radius:8px}
+.tk .h{font-size:.8rem;color:#6b7390;margin-top:10px;text-align:center}
+.tk .act{display:flex;gap:8px;margin-top:12px}.tk .act .btn.ghost{color:#1b2340;border-color:#d5daea}
+
+.tabs{display:flex;gap:6px;margin:0 0 12px}.tabs[hidden]{display:none}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px;font:inherit;font-weight:700}
+.tabs button.sel{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pr input{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.pr .a{flex:2}.pr .b{flex:1}
+.ord{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.ord h3{margin:0;display:flex;justify-content:space-between}.ord ul{margin:6px 0;padding-left:18px}.ord small{color:var(--mute)}
+.msg{color:var(--mute);margin:8px 0}
+.tk input{width:100%;padding:10px;border:1px solid #d5daea;border-radius:10px;font:inherit;margin-top:10px}
+.ft{text-align:center;color:var(--mute);margin-top:28px}.ft p{margin:0 0 4px;font:700 1.1rem Kalam,cursive}
+.lnk{background:none;border:0;color:var(--blue);font:inherit;text-decoration:underline;padding:4px}
+</style>
+</head>
+<body>
+<main>
+<h1>Lista de compras</h1>
+<section id="vc">
+<p class="sub">Toca + para agregar. El total se suma solo.</p>
+<div id="list"></div>
+</section>
+<section id="vp" hidden>
+<h2 style="margin:0 0 4px">Editar precios</h2>
+<p class="sub">Para dos precios, sepáralos con “/” (ej. 6 / 7).</p>
+<div id="plist"></div>
+<div class="add"><button class="btn ghost" id="padd">Agregar producto</button><button class="btn" id="psave">Guardar para todos</button></div>
+<button class="btn ghost" id="pexit" style="margin-top:8px;width:100%">Salir sin guardar</button>
+<p class="msg" id="pmsg"></p>
+</section>
+<footer class="ft"><p>Hecho por felipers240</p><button id="adm" class="lnk">Editar precios</button>
+<div id="login" class="add" hidden><input id="pw" type="password" placeholder="Contraseña" aria-label="Contraseña"><button class="btn" id="pgo">Entrar</button></div><p class="msg" id="lmsg"></p></footer>
+</main>
+<form name="pedido" data-netlify="true" netlify-honeypot="bot" hidden><input name="nombre"><textarea name="pedido"></textarea><input name="total"><input name="bot"></form>
+<div class="bar" id="bar"><div>
+<div class="tot"><small id="cnt">0 productos</small><strong id="tt">S/ 0.00</strong></div>
+<button class="btn ghost" id="clr">Borrar todo</button>
+<button class="btn" id="ver">Ver resumen</button>
+</div></div>
+<div id="ov"><div class="tk">
+<h2>Mi compra</h2><div class="d" id="fecha"></div>
+<table id="tb"></table>
+<div class="t"><span>Total</span><span id="tt2"></span></div>
+<div id="send"><input id="who" placeholder="Tu nombre (obligatorio)" aria-label="Tu nombre"><button class="btn" id="env" style="width:100%;margin-top:8px">Enviar pedido</button><p class="h" id="emsg"></p></div>
+<div class="h">También puedes tomar una captura de pantalla.</div>
+<div class="act"><button class="btn ghost" id="cerrar" style="flex:1">Cerrar</button><button class="btn ghost" id="cp" style="flex:1">Copiar texto</button></div>
+</div></div>
+<script>
+/* Lista inicial: se usa hasta que guardes precios desde "Editar precios". */
+const BASE=[["Durazno",[8]],["Soda",[2.8]],["Papel Nube x4",[3.2]],["Papel toalla",[2.5]],["Arroz 1 kg",[3]],["Faraón 750 g",[3.9]],["Azúcar",[3.7]],["Fideos cortos",[1]],["Fideos largos",[2]],["Sal",[1.5]],["Leche",[3.8]],["Gelatina",[2.5]],["Frugos 970 ml",[3.5]],["Avena pequeña",[1]],["Cereal Ángel",[2.9]],["Chocolate taza",[1.6]],["Alimento gatos 1 kg",[7.2]],["Panetón Suli",[8.5]],["Infusiones caja",[1.5]],["Atún",[4.5]],["Aceite",[6,7]],["Harina 180 g",[1.5]],["Batea",[6,7],1]].map(([n,pr,f])=>({n,pr,fix:!!f}));
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S=v=>"S/ "+Number(v).toFixed(2);
+let cat=BASE,sel={},PW="";
+const K="lista-compras-sel";
+try{sel=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){}
+const st=i=>{const x=sel[i.n]||(sel[i.n]={q:0,o:0});if(i.fix&&x.q<1)x.q=1;if(x.o>=i.pr.length)x.o=0;return x};
+const price=i=>i.pr[st(i).o];
+function save(){try{localStorage.setItem(K,JSON.stringify(sel))}catch(e){}}
+function chosen(){return cat.filter(i=>st(i).q).map(i=>({n:i.n,q:st(i).q,p:price(i)}))}
+function render(){
+ const L=$("list");L.innerHTML="";
+ cat.forEach(i=>{const x=st(i),r=document.createElement("div");r.className="row"+(x.q?" on":"");
+  const opts=i.pr.length>1?`<div class="opt">${i.pr.map((p,j)=>`<button data-o="${j}" class="${j==x.o?"sel":""}">${S(p)}</button>`).join("")}</div>`:`<small>${S(i.pr[0])}</small>`;
+  r.innerHTML=`<div class="nm"><b>${esc(i.n)}${i.fix?'<span class="tag">Fijo</span>':""}</b>${opts}${x.q>1?`<small> · ${S(price(i)*x.q)}</small>`:""}</div>
+  <div class="st"><button aria-label="Quitar uno" data-d="-1" ${x.q<=(i.fix?1:0)?"disabled":""}>−</button><span>${x.q}</span><button aria-label="Agregar uno" data-d="1">+</button></div>`;
+  r.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{x.q=Math.max(i.fix?1:0,x.q+ +b.dataset.d);upd()});
+  r.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{x.o=+b.dataset.o;upd()});
+  L.appendChild(r)});
+ const c=chosen(),t=c.reduce((a,i)=>a+i.p*i.q,0),u=c.reduce((a,i)=>a+i.q,0);
+ $("tt").textContent=S(t);$("cnt").textContent=u+(u==1?" producto":" productos");return{c,t}}
+function upd(){render();save()}
+function twice(btn,label,fn){let p=false;btn.onclick=()=>{if(!p){p=true;btn.textContent="¿Seguro?";setTimeout(()=>{p=false;btn.textContent=label},3000);return}p=false;btn.textContent=label;fn()}}
+twice($("clr"),"Borrar todo",()=>{sel={};upd()});
+let txt="";
+$("ver").onclick=()=>{const{c,t}=render();
+ $("fecha").textContent=new Date().toLocaleString("es-PE",{dateStyle:"long",timeStyle:"short"});
+ $("tb").innerHTML=c.map(i=>`<tr><td>${i.q} × ${esc(i.n)}<br><small style="color:#6b7390">${S(i.p)} c/u</small></td><td>${S(i.p*i.q)}</td></tr>`).join("");
+ $("tt2").textContent=S(t);$("emsg").textContent="";
+ txt="Mi compra\n"+c.map(i=>`${i.q} x ${i.n} — ${S(i.p*i.q)}`).join("\n")+"\nTotal: "+S(t);
+ $("ov").classList.add("show")};
+$("cerrar").onclick=()=>$("ov").classList.remove("show");
+$("cp").onclick=async e=>{try{await navigator.clipboard.writeText(txt);e.target.textContent="Copiado"}catch(_){e.target.textContent="No se pudo copiar"}setTimeout(()=>e.target.textContent="Copiar texto",2000)};
+$("env").onclick=async()=>{const{c,t}=render(),n=$("who").value.trim();if(!c.length)return;
+ if(!n){$("emsg").textContent="Escribe tu nombre para enviar.";$("who").focus();return}
+ $("emsg").textContent="Enviando…";
+ try{const r=await fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({"form-name":"pedido",nombre:n.slice(0,60),pedido:txt,total:S(t)}).toString()});
+  if(!r.ok)throw 0;$("emsg").textContent="Pedido enviado ✓"}
+ catch(e){$("emsg").textContent="No se pudo enviar. Toma una captura y envíala por WhatsApp."}};
+const api=(body)=>fetch("/api/catalogo",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+async function load(){if(!$("vp").hidden)return;try{const r=await fetch("/api/catalogo",{cache:"no-store"});if(!r.ok)return;const d=await r.json();
+ if(d&&Array.isArray(d.items)&&d.items.length){cat=d.items;render()}}catch(e){}}
+function editor(on){$("vp").hidden=!on;$("vc").hidden=on;$("bar").hidden=on;$("adm").hidden=on;if(on)renderP();scrollTo(0,0)}
+$("adm").onclick=()=>{$("login").hidden=false;$("pw").focus()};
+$("pgo").onclick=async()=>{const pw=$("pw").value;if(!pw)return;$("lmsg").textContent="Verificando…";
+ try{const r=await api({password:pw,check:true});if(r.status==401){$("lmsg").textContent="Contraseña incorrecta.";return}if(!r.ok)throw 0;
+  PW=pw;$("pw").value="";$("login").hidden=true;$("lmsg").textContent="";editor(true)}
+ catch(e){$("lmsg").textContent="No se pudo conectar. Inténtalo de nuevo."}};
+$("pexit").onclick=()=>{editor(false);$("pmsg").textContent=""};
+let draft=[];
+function renderP(){draft=cat.map(i=>({...i,pr:[...i.pr]}));drawP()}
+function drawP(){const P=$("plist");P.innerHTML="";draft.forEach((i,k)=>{const r=document.createElement("div");r.className="row pr";
+ r.innerHTML=`<input class="a" aria-label="Producto"><input class="b" aria-label="Precio" inputmode="decimal"><button class="btn ghost" aria-label="Eliminar" ${i.fix?"disabled":""}>✕</button>`;
+ const[a,b,x]=r.children;a.value=i.n;b.value=i.pr.map(p=>p.toFixed(2)).join(" / ");
+ a.oninput=()=>i.n=a.value;b.oninput=()=>i.pr=b.value.split(/[\/,]/).map(v=>parseFloat(v)).filter(v=>v>=0);
+ x.onclick=()=>{draft.splice(k,1);drawP()};P.appendChild(r)})}
+$("padd").onclick=()=>{draft.push({n:"",pr:[],fix:false});drawP()};
+$("psave").onclick=async()=>{const items=draft.map(i=>({n:i.n.trim(),pr:i.pr,fix:!!i.fix})).filter(i=>i.n&&i.pr.length);
+ $("pmsg").textContent="Guardando…";
+ try{const r=await api({password:PW,items});if(r.status==401){$("pmsg").textContent="Contraseña incorrecta. Vuelve a entrar.";return}if(!r.ok)throw 0;
+  cat=items;$("pmsg").textContent="";editor(false);render();$("lmsg").textContent="Precios guardados para todos ✓"}
+ catch(e){$("pmsg").textContent="No se pudo guardar. Inténtalo de nuevo."}};
+upd();load();setInterval(load,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+</script>
